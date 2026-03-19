@@ -1,0 +1,631 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>The Cost of Opting Out — EFTC Donation Impact Projector</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --red:        #BF1E2E;
+  --navy:       #1B3564;
+  --navy-mid:   #254a8f;
+  --navy-light: #edf1f9;
+  --gray-50:    #f8f9fb;
+  --gray-100:   #f1f3f7;
+  --gray-200:   #e2e6ed;
+  --gray-400:   #9aa3b2;
+  --gray-700:   #374151;
+  --text:       #111827;
+  --gold:       #b8972a;
+  --tcs-bg:     #fffbeb;
+  --tcs-text:   #92400e;
+}
+body { font-family: Georgia, 'Times New Roman', serif; background: var(--gray-50); color: var(--text); }
+
+.masthead { background: var(--navy); border-bottom: 5px solid var(--red); }
+.masthead-inner { max-width: 1200px; margin: 0 auto; padding: 1.3rem 1.5rem 1rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.masthead-copy h1 { font-size: 1.6rem; font-weight: 700; color: white; line-height: 1.2; margin-bottom: 0.25rem; }
+.masthead-copy .sub { font-size: 0.8rem; color: rgba(255,255,255,0.58); font-family: Arial, sans-serif; font-style: italic; }
+.masthead-copy .org { font-size: 0.72rem; color: rgba(255,255,255,0.42); font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.3rem; }
+.masthead-actions { display: flex; gap: 0.5rem; align-items: flex-start; padding-top: 0.2rem; flex-shrink: 0; }
+.btn { font-family: Arial, sans-serif; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.42rem 0.95rem; border-radius: 3px; border: none; cursor: pointer; transition: opacity 0.12s; }
+.btn:hover { opacity: 0.82; }
+.btn-red   { background: var(--red); color: white; }
+.btn-ghost { background: transparent; color: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.28); }
+
+.tab-bar { background: var(--navy-mid); }
+.tab-bar-inner { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; display: flex; }
+.tab-btn { font-family: Arial, sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 1rem 1.8rem; border: none; cursor: pointer; background: transparent; color: rgba(255,255,255,0.5); border-bottom: 4px solid transparent; transition: all 0.15s; white-space: nowrap; }
+.tab-btn:hover { color: rgba(255,255,255,0.85); }
+.tab-btn.active { color: white; border-bottom-color: var(--gold); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+#app { max-width: 1200px; margin: 0 auto; padding: 1.4rem 1.5rem; }
+
+.banner { background: var(--navy); border-radius: 6px 6px 0 0; padding: 1rem 1.3rem; }
+.banner-main { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; }
+.banner-eyebrow { font-size: 0.72rem; font-family: Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); }
+.banner-num { font-size: 2rem; font-weight: 700; color: var(--gold); font-family: Arial, sans-serif; line-height: 1; }
+.banner-sub { font-size: 0.75rem; color: rgba(255,255,255,0.45); font-family: Arial, sans-serif; }
+
+.tbl-section { margin-bottom: 1.4rem; border-radius: 6px; overflow: hidden; border: 1px solid var(--gray-200); }
+.tbl-wrap { overflow-x: auto; }
+table.dt { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 0.84rem; }
+.dt th { padding: 0.48rem 0.6rem; text-align: right; background: var(--gray-100); border-bottom: 2px solid var(--gray-200); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray-400); white-space: nowrap; }
+.dt th.L { text-align: left; }
+.dt th.tr { color: var(--red); }
+.dt th.tn { color: var(--navy-mid); }
+.dt th.tg { color: var(--gold); }
+.dt th.nth { font-size: 0.65rem; font-weight: 400; font-style: italic; border-bottom: none; padding-bottom: 0.06rem; background: var(--navy); color: rgba(255,255,255,0.32); }
+.dt th.nth a { color: rgba(255,255,255,0.55); text-decoration: underline; font-style: normal; font-weight: 600; }
+.dt td { padding: 0.44rem 0.6rem; text-align: right; border-bottom: 1px solid var(--gray-200); color: var(--text); }
+.dt td.L { text-align: left; font-weight: 500; }
+.dt tr.ev { background: white; }
+.dt tr.od { background: var(--gray-50); }
+.dt tbody tr:hover td { background: #edf1f9; }
+.dt tbody tr.tcs td { background: var(--tcs-bg) !important; }
+.dt tbody tr.tcs:hover td { background: #fef9c3 !important; }
+.dt tbody tr.tcs td.L { color: var(--tcs-text); }
+.tcs-star { color: var(--gold); font-size: 0.7rem; vertical-align: super; margin-left: 2px; }
+.dt tfoot td { font-weight: 700; border-top: 2px solid var(--gray-200); border-bottom: none; background: var(--navy-light); }
+.g { color: var(--gold); font-weight: 800; font-size: 0.95rem; }
+.fc { color: var(--gray-400) !important; font-size: 0.76rem !important; }
+.tl { font-family: Arial, sans-serif; font-size: 0.71rem; color: var(--gray-400); padding: 0.35rem 0.7rem 0.5rem; display: flex; align-items: center; gap: 0.35rem; background: white; border-top: 1px solid var(--gray-200); }
+
+.ctrl { background: white; border: 1px solid var(--gray-200); border-radius: 6px; padding: 1rem 1.2rem 0.85rem; margin-bottom: 1.1rem; }
+.ctrl-ey { font-family: Arial, sans-serif; font-size: 0.67rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 0.85rem; }
+.leg { display: flex; gap: 1.3rem; flex-wrap: wrap; margin-bottom: 0.85rem; font-family: Arial, sans-serif; font-size: 0.78rem; color: var(--gray-700); }
+.li { display: flex; align-items: center; gap: 0.38rem; }
+.ld { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.sl-lbl { font-family: Arial, sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 0.48rem; }
+.yr-grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.6rem; margin-bottom: 0.28rem; }
+.yc { text-align: center; }
+.yl { font-family: Arial, sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 0.12rem; }
+.yp { font-size: 0.97rem; font-weight: 700; font-family: Arial, sans-serif; margin-bottom: 0.18rem; }
+.yc input[type=range] { width: 100%; cursor: pointer; }
+.ymm { display: flex; justify-content: space-between; font-size: 0.6rem; color: #ccc; font-family: Arial, sans-serif; margin-top: 0.06rem; }
+hr.sd { border: none; border-top: 1px dashed var(--gray-200); margin: 0.85rem 0 0.8rem; }
+hr.td { border: none; border-top: 1px solid var(--gray-200); margin: 0.85rem 0 0.7rem; }
+.tcs-row { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.tcs-lbl { font-family: Arial, sans-serif; font-size: 0.8rem; font-weight: 700; white-space: nowrap; color: var(--text); padding-top: 0.1rem; }
+.tcs-lbl em { color: var(--navy-mid); font-style: normal; }
+.tcs-slider-wrap { flex: 1; min-width: 120px; }
+.tcs-slider-wrap input[type=range] { width: 100%; cursor: pointer; }
+.tcs-note { font-family: Arial, sans-serif; font-size: 0.73rem; color: var(--gray-400); line-height: 1.5; margin-top: 0.35rem; }
+
+/* scholarship size slider */
+.schol-ctrl { background: white; border: 1px solid var(--gray-200); border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.1rem; }
+.schol-ctrl-ey { font-family: Arial, sans-serif; font-size: 0.67rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 0.7rem; }
+.schol-slider-row { display: flex; align-items: center; gap: 1.1rem; }
+.schol-val { font-family: Arial, sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--navy-mid); white-space: nowrap; min-width: 60px; }
+.schol-slider-wrap { flex: 1; }
+.schol-slider-wrap input[type=range] { width: 100%; cursor: pointer; accent-color: var(--navy-mid); }
+.schol-range-labels { display: flex; justify-content: space-between; font-family: Arial, sans-serif; font-size: 0.6rem; color: #ccc; margin-top: 0.06rem; }
+
+.toggle-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: white; border: 1px solid var(--gray-200); border-radius: 5px 5px 0 0; padding: 0.7rem 1.1rem; }
+.toggle-lbl { font-family: Arial, sans-serif; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-700); white-space: nowrap; }
+.pill-group { display: flex; border: 1.5px solid var(--gray-200); border-radius: 4px; overflow: hidden; }
+.pill { font-family: Arial, sans-serif; font-size: 0.72rem; font-weight: 600; padding: 0.32rem 0.85rem; border: none; cursor: pointer; background: var(--gray-100); color: var(--gray-400); transition: all 0.13s; white-space: nowrap; }
+.pill.on { background: var(--navy); color: white; }
+.pill:not(.on):hover { background: var(--gray-200); color: var(--gray-700); }
+.toggle-hint { font-family: Arial, sans-serif; font-size: 0.69rem; color: var(--gray-400); font-style: italic; line-height: 1.4; }
+.toggle-guidance { font-family: Arial, sans-serif; font-size: 0.67rem; color: var(--gray-400); line-height: 1.5; font-style: italic; padding: 0.42rem 1.1rem 0.52rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-top: none; border-radius: 0 0 5px 5px; margin-bottom: 1.1rem; }
+
+.fn { background: white; border: 1px solid var(--gray-200); border-radius: 4px; padding: 0.9rem 1.1rem; margin-bottom: 1rem; font-family: Arial, sans-serif; font-size: 0.75rem; color: var(--gray-700); line-height: 1.7; }
+.fn p { margin-bottom: 0.38rem; }
+.fn p:last-child { margin-bottom: 0; }
+.fn-lbl { font-weight: 700; color: var(--tcs-text); }
+.disc { background: white; border: 1px solid var(--gray-200); border-left: 4px solid var(--gold); border-radius: 4px; padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
+.disc-title { font-family: Arial, sans-serif; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--gold); margin-bottom: 0.45rem; }
+.disc p { font-family: Arial, sans-serif; font-size: 0.78rem; color: var(--gray-700); line-height: 1.65; margin-bottom: 0.42rem; }
+.disc p:last-child { margin-bottom: 0; }
+
+.afpi-footer { background: white; border: 1px solid var(--gray-200); border-top: 3px solid var(--red); border-radius: 4px; padding: 0.8rem 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.7rem; font-family: Arial, sans-serif; font-size: 0.76rem; color: var(--gray-700); }
+.afpi-footer a { color: var(--navy-mid); font-weight: 700; text-decoration: underline; }
+.afpi-footer-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-400); margin-right: 0.2rem; }
+
+.ps-intro { background: white; border: 1px solid var(--gray-200); border-radius: 6px; padding: 1rem 1.2rem; margin-bottom: 1.1rem; font-family: Arial, sans-serif; font-size: 0.82rem; color: var(--gray-700); line-height: 1.65; }
+
+.meth { max-width: 800px; }
+.meth-section { background: white; border: 1px solid var(--gray-200); border-radius: 6px; padding: 1.1rem 1.3rem; margin-bottom: 1rem; }
+.meth-h { font-size: 0.97rem; font-weight: 700; color: var(--navy); margin-bottom: 0.6rem; font-family: Georgia, serif; }
+.meth-p { font-size: 0.85rem; color: var(--gray-700); line-height: 1.7; margin-bottom: 0.6rem; }
+.meth-p:last-child { margin-bottom: 0; }
+.meth-p a { color: var(--navy-mid); text-decoration: underline; }
+.meth-table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 0.8rem; margin: 0.7rem 0; }
+.meth-table th { background: var(--gray-100); padding: 0.38rem 0.6rem; text-align: left; font-weight: 700; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-400); border-bottom: 2px solid var(--gray-200); }
+.meth-table td { padding: 0.38rem 0.6rem; border-bottom: 1px solid var(--gray-200); color: var(--text); }
+.meth-table tr:last-child td { border-bottom: none; }
+.meth-table tr:nth-child(even) td { background: var(--gray-50); }
+.cares-box { background: #f0f4ff; border: 1px solid #c7d4f0; border-radius: 5px; padding: 0.9rem 1rem; margin: 0.75rem 0; }
+.cares-box-title { font-family: Arial, sans-serif; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--navy-mid); margin-bottom: 0.45rem; }
+.cares-box p { font-family: Arial, sans-serif; font-size: 0.8rem; color: var(--gray-700); line-height: 1.65; margin-bottom: 0.4rem; }
+.cares-box p:last-child { margin-bottom: 0; }
+.cares-box a { color: var(--navy-mid); text-decoration: underline; }
+.src-list { list-style: none; padding: 0; font-family: Arial, sans-serif; font-size: 0.82rem; color: var(--gray-700); line-height: 1.7; }
+.src-list li { padding: 0.28rem 0; border-bottom: 1px solid var(--gray-100); }
+.src-list li:last-child { border-bottom: none; }
+.src-list a { color: var(--navy-mid); text-decoration: underline; }
+.src-label { font-weight: 700; color: var(--text); margin-right: 0.3rem; }
+
+/* iframe mobile performance */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-overflow-scrolling: touch; overflow-x: hidden; }
+.tab-panel { contain: layout style; }
+.tbl-wrap { -webkit-overflow-scrolling: touch; overflow-x: auto; }
+input[type=range] { touch-action: pan-x; }
+* { -webkit-tap-highlight-color: transparent; }
+
+
+  /* Masthead */
+  .masthead-inner { padding: 1rem 1rem 0.8rem; }
+  .masthead-copy h1 { font-size: 1.25rem; }
+  .masthead-copy .sub { font-size: 0.72rem; }
+  .btn { font-size: 0.68rem; padding: 0.38rem 0.7rem; }
+
+  /* Tab bar — wrap and shrink so all three tabs fit */
+  .tab-bar-inner { padding: 0 0; flex-wrap: wrap; }
+  .tab-btn { font-size: 0.72rem; padding: 0.7rem 0.85rem; letter-spacing: 0.02em; flex: 1; text-align: center; white-space: normal; line-height: 1.2; border-bottom-width: 3px; }
+
+  /* App padding */
+  #app { padding: 1rem 0.85rem; }
+
+  /* Banner number smaller on narrow screens */
+  .banner-num { font-size: 1.5rem; }
+  .banner-eyebrow { font-size: 0.65rem; }
+
+  /* Sliders: single column on mobile */
+  .yr-grid-3 { grid-template-columns: 1fr; gap: 0.85rem; }
+  .yc { display: flex; align-items: center; gap: 0.75rem; text-align: left; }
+  .yl { min-width: 38px; margin-bottom: 0; }
+  .yp { min-width: 42px; margin-bottom: 0; font-size: 0.9rem; }
+  .yc input[type=range] { flex: 1; }
+  .ymm { display: none; }
+
+  /* TCS row stacks cleanly */
+  .tcs-row { flex-direction: column; gap: 0.5rem; }
+  .tcs-slider-wrap { width: 100%; }
+
+  /* Joint toggle wraps */
+  .toggle-row { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+
+  /* Scholarship slider */
+  .schol-slider-row { flex-wrap: wrap; gap: 0.5rem; }
+  .schol-val { font-size: 0.95rem; }
+
+  /* Legend wraps */
+  .leg { flex-direction: column; gap: 0.5rem; }
+
+  /* Methodology prose */
+  .meth-p { font-size: 0.8rem; }
+  .meth-h { font-size: 0.88rem; }
+  .src-list { font-size: 0.76rem; }
+  .cares-box p { font-size: 0.76rem; }
+
+  /* Table font slightly smaller to reduce horizontal scroll */
+  table.dt { font-size: 0.76rem; }
+  .dt th { font-size: 0.6rem; padding: 0.38rem 0.42rem; }
+  .dt td { padding: 0.38rem 0.42rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-copy">
+      <div class="org">America First Policy Institute</div>
+      <h1>The Cost of Opting Out</h1>
+      <p class="sub">Projecting charitable education donations foregone in states that refuse to participate in the Education Freedom Tax Credit — 2027 through 2029</p>
+    </div>
+    <div class="masthead-actions">
+      <button class="btn btn-ghost" onclick="resetRates()">Reset Rates</button>
+      <button class="btn btn-red" onclick="downloadHTML()">↓ Download</button>
+    </div>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" onclick="switchTab('calc',this)">Funding Loss Calculator</button>
+    <button class="tab-btn" onclick="switchTab('student',this)">Scholarships Lost Calculator</button>
+    <button class="tab-btn" onclick="switchTab('meth',this)">Methodology</button>
+  </div>
+</div>
+
+<div id="app">
+
+<!-- TAB 1: FUNDING LOSS CALCULATOR -->
+<div id="tab-calc" class="tab-panel active">
+
+  <!-- BANNER + TABLE LEAD -->
+  <div class="tbl-section" style="margin-top:1.1rem;">
+    <div class="banner">
+      <div class="banner-main">
+        <span class="banner-eyebrow">Charitable Education Donations Foregone — All States, 2027–2029</span>
+        <span class="banner-num" id="grand-total-display">$22.98B</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="dt" id="combined-table"><thead><tr><th class="L nth" colspan="3">Tax Filers — Adjusted Gross Income ≥ $75,000 (2022 IRS SOI) &nbsp;|&nbsp; <a href="https://www.irs.gov/statistics/soi-tax-stats-historic-table-2" target="_blank">Source</a></th><th colspan="4" style="border-bottom:none;background:var(--navy)"></th></tr><tr><th class="L">State</th><th class="fc tr" style="font-size:0.62rem">Individual<br>Filers</th><th class="fc tn" style="font-size:0.62rem">Joint<br>Filers<br><span style="font-weight:400;color:#b0b8c8;font-size:0.6rem">(max $3,400)</span></th><th>2027<br><span style="font-weight:400;color:#aaa;font-size:0.62rem">I:10% / J:6%</span></th><th>2028<br><span style="font-weight:400;color:#aaa;font-size:0.62rem">I:12% / J:8%</span></th><th>2029<br><span style="font-weight:400;color:#aaa;font-size:0.62rem">I:14% / J:10%</span></th><th class="tg">3-Yr Total</th></tr></thead><tbody><tr class="tcs"><td class="L">Arizona<span class="tcs-star">★</span></td><td class="fc">330,680</td><td class="fc">732,580</td><td>$266.72M</td><td>$327.78M</td><td>$388.84M</td><td class="g">$983.34M</td></tr><tr class="od"><td class="L">California</td><td class="fc">2,619,580</td><td class="fc">4,047,560</td><td>$1.27B</td><td>$1.64B</td><td>$2.00B</td><td class="g">$4.91B</td></tr><tr class="ev"><td class="L">Connecticut</td><td class="fc">239,890</td><td class="fc">458,130</td><td>$134.24M</td><td>$173.55M</td><td>$212.86M</td><td class="g">$520.65M</td></tr><tr class="od"><td class="L">Delaware</td><td class="fc">54,190</td><td class="fc">118,570</td><td>$33.40M</td><td>$43.31M</td><td>$53.21M</td><td class="g">$129.92M</td></tr><tr class="ev"><td class="L">District of Columbia</td><td class="fc">97,450</td><td class="fc">48,650</td><td>$26.49M</td><td>$33.11M</td><td>$39.73M</td><td class="g">$99.34M</td></tr><tr class="od"><td class="L">Hawaii</td><td class="fc">77,210</td><td class="fc">156,600</td><td>$45.07M</td><td>$58.35M</td><td>$71.62M</td><td class="g">$175.04M</td></tr><tr class="tcs"><td class="L">Illinois<span class="tcs-star">★</span></td><td class="fc">715,080</td><td class="fc">1,426,500</td><td>$533.88M</td><td>$655.20M</td><td>$776.51M</td><td class="g">$1.97B</td></tr><tr class="tcs"><td class="L">Kansas<span class="tcs-star">★</span></td><td class="fc">97,930</td><td class="fc">344,860</td><td>$113.78M</td><td>$140.56M</td><td>$167.34M</td><td class="g">$421.68M</td></tr><tr class="ev"><td class="L">Maine</td><td class="fc">56,390</td><td class="fc">163,520</td><td>$42.94M</td><td>$55.98M</td><td>$69.02M</td><td class="g">$167.94M</td></tr><tr class="od"><td class="L">Maryland</td><td class="fc">444,830</td><td class="fc">716,450</td><td>$221.78M</td><td>$285.62M</td><td>$349.46M</td><td class="g">$856.86M</td></tr><tr class="ev"><td class="L">Massachusetts</td><td class="fc">529,930</td><td class="fc">895,740</td><td>$272.82M</td><td>$351.75M</td><td>$430.67M</td><td class="g">$1.06B</td></tr><tr class="od"><td class="L">Michigan</td><td class="fc">399,140</td><td class="fc">1,096,180</td><td>$291.47M</td><td>$379.59M</td><td>$467.70M</td><td class="g">$1.14B</td></tr><tr class="ev"><td class="L">Minnesota</td><td class="fc">283,240</td><td class="fc">780,780</td><td>$207.43M</td><td>$270.15M</td><td>$332.88M</td><td class="g">$810.46M</td></tr><tr class="od"><td class="L">New Jersey</td><td class="fc">637,300</td><td class="fc">1,149,170</td><td>$342.77M</td><td>$442.58M</td><td>$542.40M</td><td class="g">$1.33B</td></tr><tr class="ev"><td class="L">New Mexico</td><td class="fc">82,800</td><td class="fc">172,980</td><td>$49.36M</td><td>$63.94M</td><td>$78.52M</td><td class="g">$191.83M</td></tr><tr class="od"><td class="L">New York</td><td class="fc">1,441,600</td><td class="fc">1,825,150</td><td>$617.40M</td><td>$790.53M</td><td>$963.65M</td><td class="g">$2.37B</td></tr><tr class="ev"><td class="L">North Carolina</td><td class="fc">403,470</td><td class="fc">1,130,360</td><td>$299.18M</td><td>$389.77M</td><td>$480.35M</td><td class="g">$1.17B</td></tr><tr class="od"><td class="L">Oregon</td><td class="fc">216,250</td><td class="fc">490,200</td><td>$136.76M</td><td>$177.45M</td><td>$218.14M</td><td class="g">$532.35M</td></tr><tr class="tcs"><td class="L">Pennsylvania<span class="tcs-star">★</span></td><td class="fc">613,100</td><td class="fc">1,499,110</td><td>$532.83M</td><td>$655.62M</td><td>$778.40M</td><td class="g">$1.97B</td></tr><tr class="tcs"><td class="L">Rhode Island<span class="tcs-star">★</span></td><td class="fc">65,490</td><td class="fc">118,930</td><td>$45.71M</td><td>$56.02M</td><td>$66.34M</td><td class="g">$168.07M</td></tr><tr class="ev"><td class="L">Vermont</td><td class="fc">29,010</td><td class="fc">79,860</td><td>$21.22M</td><td>$27.64M</td><td>$34.06M</td><td class="g">$82.92M</td></tr><tr class="od"><td class="L">Washington</td><td class="fc">522,090</td><td class="fc">1,036,010</td><td>$300.10M</td><td>$388.30M</td><td>$476.50M</td><td class="g">$1.16B</td></tr><tr class="ev"><td class="L">Wisconsin</td><td class="fc">241,480</td><td class="fc">762,610</td><td>$196.62M</td><td>$256.69M</td><td>$316.76M</td><td class="g">$770.08M</td></tr></tbody><tfoot><tr><td class="L">All States</td><td class="fc">10,198,130</td><td class="fc">19,250,500</td><td>$6.00B</td><td>$7.66B</td><td>$9.31B</td><td class="g" style="font-size:0.98rem">$22.98B</td></tr></tfoot></table>
+    </div>
+    <div class="tl"><span style="color:var(--gold)">★</span> Amber rows = states with existing or recent Tax Credit Scholarship program infrastructure</div>
+  </div>
+
+  <!-- CONTROLS BELOW TABLE -->
+  <div class="ctrl">
+    <div class="ctrl-ey">Adjust Participation Assumptions</div>
+    <div class="leg">
+      <div class="li"><div class="ld" style="background:var(--red)"></div> Individual Filers (max $1,700)</div>
+      <div class="li"><div class="ld" style="background:var(--navy-mid)"></div> <span id="joint-leg">Joint Filers (Married Filing Jointly — max $3,400)</span></div>
+    </div>
+
+    <div class="sl-lbl" style="color:var(--red)">Individual Filers — Participation Rate</div>
+    <div class="yr-grid-3" id="single-sliders"><div class="yc"><div class="yl">2027</div><div class="yp" style="color:var(--red)" id="p-single-0">10%</div><input type="range" min="-9" max="50" step="0.5" value="0" style="accent-color:var(--red)" oninput="onYearChange('single',0,this.value)"><div class="ymm"><span>−</span><span>+</span></div></div><div class="yc"><div class="yl">2028</div><div class="yp" style="color:var(--red)" id="p-single-1">12%</div><input type="range" min="-9" max="50" step="0.5" value="0" style="accent-color:var(--red)" oninput="onYearChange('single',1,this.value)"><div class="ymm"><span>−</span><span>+</span></div></div><div class="yc"><div class="yl">2029</div><div class="yp" style="color:var(--red)" id="p-single-2">14%</div><input type="range" min="-9" max="50" step="0.5" value="0" style="accent-color:var(--red)" oninput="onYearChange('single',2,this.value)"><div class="ymm"><span>−</span><span>+</span></div></div></div>
+
+    <hr class="sd">
+
+    <div class="sl-lbl" style="color:var(--navy-mid)">Joint Filers — Participation Rate</div>
+    <div class="yr-grid-3" id="joint-sliders"><div class="yc"><div class="yl">2027</div><div class="yp" style="color:var(--navy-mid)" id="p-joint-0">6%</div><input type="range" min="-9" max="50" step="0.5" value="0" style="accent-color:var(--navy-mid)" oninput="onYearChange('joint',0,this.value)"><div class="ymm"><span>−</span><span>+</span></div></div><div class="yc"><div class="yl">2028</div><div class="yp" style="color:var(--navy-mid)" id="p-joint-1">8%</div><input type="range" min="-9" max="50" step="0.5" value="0" style="accent-color:var(--navy-mid)" oninput="onYearChange('joint',1,this.value)"><div class="ymm"><span>−</span><span>+</span></div></div><div class="yc"><div class="yl">2029</div><div class="yp" style="color:var(--navy-mid)" id="p-joint-2">10%</div><input type="range" min="-9" max="50" step="0.5" value="0" style="accent-color:var(--navy-mid)" oninput="onYearChange('joint',2,this.value)"><div class="ymm"><span>−</span><span>+</span></div></div></div>
+
+    <hr class="td">
+    <div class="tcs-row">
+      <div class="tcs-lbl">TCS Program Boost:&nbsp;<em id="tcs-val">+2pp</em></div>
+      <div class="tcs-slider-wrap">
+        <input type="range" id="tcs-slider" min="0" max="10" step="0.5" value="2" style="accent-color:var(--navy-mid)" oninput="onTcsChange(this.value)">
+      </div>
+      <div style="flex-basis:100%">
+        <div class="tcs-note">Added to base rate for states with existing TCS infrastructure (AZ, IL★, KS, PA, RI). States that have operated scholarship tax credit programs have established SGO networks and donor bases already familiar with this type of giving — advantages that states starting from scratch will not have at launch.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOINT CAP TOGGLE -->
+  <div class="toggle-row">
+    <span class="toggle-lbl">Joint Filer Credit Cap:</span>
+    <div class="pill-group">
+      <button class="pill on" id="pill-3400" onclick="setJointCap(3400)">$3,400 per couple</button>
+      <button class="pill" id="pill-1700" onclick="setJointCap(1700)">$1,700 per couple</button>
+    </div>
+    <span class="toggle-hint" id="toggle-hint">Both spouses claim up to $1,700 each — $3,400 total per household.</span>
+  </div>
+  <div class="toggle-guidance">Treasury guidance is expected before the 2027 program launch and will clarify whether joint filers may each claim up to $1,700, or whether $1,700 is the cap per return regardless of filing status.</div>
+
+  <div class="fn">
+    <p><span class="fn-lbl">★ Illinois note:</span> Illinois is classified as a TCS program state despite not currently operating an active program. The state administered the Invest in Kids Act through 2023, creating established SGO infrastructure and a donor base familiar with this giving vehicle. That infrastructure can be reactivated quickly.</p>
+  </div>
+
+  <div class="afpi-footer">
+    <span class="afpi-footer-label">AFPI Resource:</span>
+    <a href="https://www.americafirstpolicy.com/issues/federal-education-tax-credit-policy-roadmap-for-states" target="_blank">Federal Education Tax Credit: Policy Roadmap for States</a>
+  </div>
+
+</div><!-- end tab-calc -->
+
+
+<!-- TAB 2: SCHOLARSHIPS LOST CALCULATOR -->
+<div id="tab-student" class="tab-panel">
+  <div style="margin-top:1.1rem;"></div>
+
+  <div class="ps-intro">
+    Each row below shows scholarships lost by year and over the 2027–2029 window, after deducting 10% for SGO administrative costs — the maximum permitted under <a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section25F&amp;num=0&amp;edition=prelim" target="_blank">IRC Section 25F</a>. Funding figures carry over from the participation assumptions set in the Funding Loss Calculator tab. Adjust the average scholarship size below to reflect award levels in your state or policy context. These are scholarship opportunities that will not exist for students in non-participating states; the funding will instead support students in states that opted in.
+  </div>
+
+  <!-- SCHOLARSHIP SIZE SLIDER -->
+  <div class="schol-ctrl">
+    <div class="schol-ctrl-ey">Average Scholarship Size</div>
+    <div class="schol-slider-row">
+      <span class="schol-val" id="schol-display">$5,000</span>
+      <div class="schol-slider-wrap">
+        <input type="range" id="schol-slider" min="2000" max="12000" step="500" value="5000" oninput="onScholChange(this.value)">
+        <div class="schol-range-labels"><span>$2,000</span><span>$12,000</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-section" style="margin-bottom:1.1rem;">
+    <div class="banner">
+      <div class="banner-main">
+        <span class="banner-eyebrow">Total Scholarships Lost — All States, 2027–2029</span>
+        <span class="banner-num" id="ps-total-display">4,135,758</span>
+        <span class="banner-sub">after 10% statutory SGO overhead (IRC §25F)</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="dt" id="student-table"><thead><tr><th class="L">State</th><th>2027</th><th>2028</th><th>2029</th><th class="tg">3-Yr Total</th></tr></thead><tbody><tr class="ev"><td class="L">Arizona</td><td>48,010</td><td>59,000</td><td>69,991</td><td class="g">177,001</td></tr><tr class="od"><td class="L">California</td><td>228,786</td><td>294,360</td><td>359,933</td><td class="g">883,079</td></tr><tr class="ev"><td class="L">Connecticut</td><td>24,163</td><td>31,239</td><td>38,314</td><td class="g">93,716</td></tr><tr class="od"><td class="L">Delaware</td><td>6,012</td><td>7,795</td><td>9,578</td><td class="g">23,385</td></tr><tr class="ev"><td class="L">District of Columbia</td><td>4,768</td><td>5,960</td><td>7,152</td><td class="g">17,881</td></tr><tr class="od"><td class="L">Hawaii</td><td>8,113</td><td>10,502</td><td>12,892</td><td class="g">31,507</td></tr><tr class="ev"><td class="L">Illinois</td><td>96,099</td><td>117,936</td><td>139,772</td><td class="g">353,807</td></tr><tr class="od"><td class="L">Kansas</td><td>20,480</td><td>25,301</td><td>30,121</td><td class="g">75,902</td></tr><tr class="ev"><td class="L">Maine</td><td>7,730</td><td>10,077</td><td>12,423</td><td class="g">30,230</td></tr><tr class="od"><td class="L">Maryland</td><td>39,920</td><td>51,412</td><td>62,903</td><td class="g">154,235</td></tr><tr class="ev"><td class="L">Massachusetts</td><td>49,107</td><td>63,314</td><td>77,521</td><td class="g">189,943</td></tr><tr class="od"><td class="L">Michigan</td><td>52,465</td><td>68,325</td><td>84,185</td><td class="g">204,976</td></tr><tr class="ev"><td class="L">Minnesota</td><td>37,337</td><td>48,628</td><td>59,918</td><td class="g">145,883</td></tr><tr class="od"><td class="L">New Jersey</td><td>61,699</td><td>79,665</td><td>97,631</td><td class="g">238,995</td></tr><tr class="ev"><td class="L">New Mexico</td><td>8,886</td><td>11,510</td><td>14,134</td><td class="g">34,529</td></tr><tr class="od"><td class="L">New York</td><td>111,132</td><td>142,295</td><td>173,457</td><td class="g">426,885</td></tr><tr class="ev"><td class="L">North Carolina</td><td>53,853</td><td>70,158</td><td>86,463</td><td class="g">210,474</td></tr><tr class="od"><td class="L">Oregon</td><td>24,617</td><td>31,941</td><td>39,264</td><td class="g">95,823</td></tr><tr class="ev"><td class="L">Pennsylvania</td><td>95,909</td><td>118,011</td><td>140,112</td><td class="g">354,032</td></tr><tr class="od"><td class="L">Rhode Island</td><td>8,228</td><td>10,084</td><td>11,941</td><td class="g">30,252</td></tr><tr class="ev"><td class="L">Vermont</td><td>3,820</td><td>4,975</td><td>6,130</td><td class="g">14,926</td></tr><tr class="od"><td class="L">Washington</td><td>54,018</td><td>69,894</td><td>85,770</td><td class="g">209,683</td></tr><tr class="ev"><td class="L">Wisconsin</td><td>35,392</td><td>46,205</td><td>57,017</td><td class="g">138,614</td></tr></tbody><tfoot><tr><td class="L">All States</td><td>1,080,544</td><td>1,378,587</td><td>1,676,622</td><td class="g">4,135,758</td></tr></tfoot></table>
+    </div>
+  </div>
+
+</div><!-- end tab-student -->
+
+
+<!-- TAB 3: METHODOLOGY -->
+<div id="tab-meth" class="tab-panel">
+  <div style="margin-top:1.1rem;" class="meth">
+
+    <div class="meth-section">
+      <div class="meth-h">What This Tool Measures</div>
+      <p class="meth-p">This calculator projects charitable education donations that will not occur in states choosing not to opt into the Education Freedom Tax Credit. Beginning January 1, 2027, taxpayers in participating states may claim a nonrefundable federal credit of up to $1,700 for contributions to certified scholarship-granting organizations (SGOs). Participation is a state-level decision that is largely up to the governor. Residents of non-participating states are not eligible to direct those dollars to local students, though they may donate to SGOs operating in other states.</p>
+      <p class="meth-p">The projections are calculated separately for individual filers and joint filers, then combined for each state and year. "Individual filers" here covers both single filers and heads of household — any return filed by one person rather than a married couple. The formulas are straightforward:</p>
+      <ul style="font-family:Arial,sans-serif;font-size:0.85rem;color:var(--gray-700);line-height:1.7;margin:0.4rem 0 0.7rem 1.2rem;">
+        <li><strong>Individual filers (single and head of household):</strong> Number of filers with AGI ≥ $75,000 × $1,700 × participation rate</li>
+        <li><strong>Joint filers:</strong> Number of filers with AGI ≥ $75,000 × $3,400 × participation rate</li>
+      </ul>
+      <p class="meth-p">The two filer types are modeled separately because pending Treasury guidance will determine whether married couples may each claim up to $1,700 (producing a $3,400 household total) or whether the credit is capped at $1,700 per return regardless of filing status. The tool defaults to $3,400 for joint filers. The <strong>Joint Filer Credit Cap</strong> toggle lets users apply the more conservative $1,700 assumption if they prefer.</p>
+      <p class="meth-p">Because the credit returns 100 cents on every dollar contributed, a full maximum contribution is assumed for every participating filer. Filer counts are restricted to returns with adjusted gross income of $75,000 or more — the threshold above which filers are most likely to carry enough tax liability to claim the full nonrefundable credit. These counts come from 2022 IRS Statistics of Income data and are held constant across the projection window. The model does not account for population growth or income increases, both of which would expand the eligible donor pool. Actual totals may be higher.</p>
+    </div>
+
+    <div class="meth-section">
+      <div class="meth-h">Participation Rate Assumptions</div>
+      <p class="meth-p">Baseline rates start at 10% for individual filers and 6% for joint filers in 2027, rising 2 percentage points per year through 2029. Joint filers are modeled at a lower participation rate despite their higher credit cap because not all filers may have $3,400 available to contribute upfront.</p>
+
+      <table class="meth-table">
+        <thead><tr><th>Year</th><th>Individual Filers</th><th>Joint Filers</th></tr></thead>
+        <tbody>
+          <tr><td>2027</td><td>10%</td><td>6%</td></tr>
+          <tr><td>2028</td><td>12%</td><td>8%</td></tr>
+          <tr><td>2029</td><td>14%</td><td>10%</td></tr>
+        </tbody>
+      </table>
+
+      <div class="cares-box">
+        <div class="cares-box-title">Context: The CARES Act Charitable Deduction</div>
+        <p>No federal program of this exact design has existed before, so there is no direct precedent for projecting EFTC participation rates. One reasonable benchmark is the CARES Act's $300 above-the-line charitable deduction, which was created in 2020. Claiming it required nothing beyond checking a box on a return already being filed. Despite offering minimal tax savings for most filers, <a href="https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-returns-complete-report-publication-1304-basic-tables-part-1" target="_blank">41.4 million Americans claimed it</a> (IRS Statistics of Income, Publication 1304, Tax Year 2020, Table 1.3: Sources of Income, Adjustments, Deductions, Credits, and Tax Items).</p>
+        <p>Claiming the EFTC involves more steps than the CARES deduction did. A donor must identify a certified SGO, make an upfront contribution, and file a separate credit form. Those additional requirements may reduce participation relative to the CARES benchmark. The default rates here are set well below that ceiling while still reflecting a reasonable expectation that SGO outreach and tax preparer coordination will drive meaningful uptake from launch. Because these rates cannot be known in advance, the tool is designed to be adjusted. The sliders exist to let users apply their own assumptions.</p>
+      </div>
+    </div>
+
+    <div class="meth-section">
+      <div class="meth-h">Data Sources</div>
+      <ul class="src-list">
+        <li><span class="src-label">Filer counts:</span> <a href="https://www.irs.gov/statistics/soi-tax-stats-historic-table-2" target="_blank">IRS Statistics of Income, Historic Table 2 (2022)</a> — state-level returns by filing status, adjusted gross income (AGI) ≥ $75,000</li>
+        <li><span class="src-label">EFTC statute:</span> <a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section25F&amp;num=0&amp;edition=prelim" target="_blank">Education Freedom Tax Credit (IRC Section 25F)</a>, enacted as part of the One Big Beautiful Bill Act (P.L. 119-21, July 4, 2025)</li>
+        <li><span class="src-label">CARES Act participation data:</span> <a href="https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-returns-complete-report-publication-1304-basic-tables-part-1" target="_blank">IRS Statistics of Income, Publication 1304, Table 1.3 (Tax Year 2020)</a> — 41.4 million standard-deduction filers claimed the above-the-line charitable deduction. Table 1.3: All Returns: Sources of Income, Adjustments, Deductions, Credits, and Tax Items, classified by Marital Status.</li>
+      </ul>
+    </div>
+
+    <div class="afpi-footer" style="margin-top:0.5rem;">
+      <span class="afpi-footer-label">Full Policy Analysis:</span>
+      <a href="https://www.americafirstpolicy.com/issues/federal-education-tax-credit-policy-roadmap-for-states" target="_blank">Federal Education Tax Credit: Policy Roadmap for States</a>
+    </div>
+
+  </div>
+</div><!-- end tab-meth -->
+
+</div><!-- end #app -->
+
+<script>
+const YEARS = [2027,2028,2029];
+const BASE_RATES = {
+  single:[0.10,0.12,0.14],
+  joint: [0.06,0.08,0.10]
+};
+const STATES = [
+  {name:"Arizona",              single:330680,  joint:732580,   tcs:true },
+  {name:"California",           single:2619580, joint:4047560,  tcs:false},
+  {name:"Connecticut",          single:239890,  joint:458130,   tcs:false},
+  {name:"Delaware",             single:54190,   joint:118570,   tcs:false},
+  {name:"District of Columbia", single:97450,   joint:48650,    tcs:false},
+  {name:"Hawaii",               single:77210,   joint:156600,   tcs:false},
+  {name:"Illinois",             single:715080,  joint:1426500,  tcs:true },
+  {name:"Kansas",               single:97930,   joint:344860,   tcs:true },
+
+  {name:"Maine",                single:56390,   joint:163520,   tcs:false},
+  {name:"Maryland",             single:444830,  joint:716450,   tcs:false},
+  {name:"Massachusetts",        single:529930,  joint:895740,   tcs:false},
+  {name:"Michigan",             single:399140,  joint:1096180,  tcs:false},
+  {name:"Minnesota",            single:283240,  joint:780780,   tcs:false},
+  {name:"New Jersey",           single:637300,  joint:1149170,  tcs:false},
+  {name:"New Mexico",           single:82800,   joint:172980,   tcs:false},
+  {name:"New York",             single:1441600, joint:1825150,  tcs:false},
+  {name:"North Carolina",       single:403470,  joint:1130360,  tcs:false},
+  {name:"Oregon",               single:216250,  joint:490200,   tcs:false},
+  {name:"Pennsylvania",         single:613100,  joint:1499110,  tcs:true },
+  {name:"Rhode Island",         single:65490,   joint:118930,   tcs:true },
+  {name:"Vermont",              single:29010,   joint:79860,    tcs:false},
+  {name:"Washington",           single:522090,  joint:1036010,  tcs:false},
+  {name:"Wisconsin",            single:241480,  joint:762610,   tcs:false}
+];
+
+let jointCap = 3400;
+let tcsBoostPP = 2;
+let singleOffsets = [0,0,0];
+let jointOffsets  = [0,0,0];
+let scholSize = 5000;
+
+function fmt(n){
+  if(n>=1e9) return '$'+(n/1e9).toFixed(2)+'B';
+  if(n>=1e6) return '$'+(n/1e6).toFixed(2)+'M';
+  if(n>=1e3) return '$'+(n/1e3).toFixed(0)+'K';
+  return '$'+n.toLocaleString();
+}
+function fmtDollar(n){ return '$'+n.toLocaleString(); }
+function pct(r){
+  const v=r*100;
+  return (Number.isInteger(v)?v:parseFloat(v.toFixed(1)))+'%';
+}
+function effRates(type,offsets){
+  return BASE_RATES[type].map((r,i)=>Math.min(Math.max(r+offsets[i]/100,0.01),0.99));
+}
+function computeRow(s,sRates,jRates,jCap){
+  const boost=tcsBoostPP/100;
+  const sr=sRates.map(r=>s.tcs?r+boost:r);
+  const jr=jRates.map(r=>s.tcs?r+boost:r);
+  const yp=YEARS.map((_,i)=>
+    Math.round(s.single*sr[i]*1700)+
+    Math.round(s.joint*jr[i]*jCap)
+  );
+  return {...s,yp,total:yp.reduce((a,b)=>a+b,0)};
+}
+
+function buildTable(jCap){
+  const sR=effRates('single',singleOffsets);
+  const jR=effRates('joint',jointOffsets);
+
+  const headYrs=YEARS.map((y,i)=>
+    '<th>'+y+'<br><span style="font-weight:400;color:#aaa;font-size:0.62rem">I:'+pct(sR[i])+' / J:'+pct(jR[i])+'</span></th>'
+  ).join('');
+
+  let yrTot=[0,0,0],grand=0,totS=0,totJ=0;
+  const rows=STATES.map((s,i)=>{
+    const r=computeRow(s,sR,jR,jCap);
+    r.yp.forEach((v,yi)=>yrTot[yi]+=v);
+    grand+=r.total; totS+=s.single; totJ+=s.joint;
+    const cls=s.tcs?'tcs':(i%2===0?'ev':'od');
+    const nm=s.tcs?s.name+'<span class="tcs-star">★</span>':s.name;
+    return '<tr class="'+cls+'"><td class="L">'+nm+'</td>'+
+      '<td class="fc">'+s.single.toLocaleString()+'</td>'+
+      '<td class="fc">'+s.joint.toLocaleString()+'</td>'+
+      r.yp.map(v=>'<td>'+fmt(v)+'</td>').join('')+
+      '<td class="g">'+fmt(r.total)+'</td></tr>';
+  }).join('');
+
+  return {html:
+    '<thead>'+
+      '<tr>'+
+        '<th class="L nth" colspan="3">Tax Filers — Adjusted Gross Income ≥ $75,000 (2022 IRS SOI) &nbsp;|&nbsp; <a href="https://www.irs.gov/statistics/soi-tax-stats-historic-table-2" target="_blank">Source</a></th>'+
+        '<th colspan="4" style="border-bottom:none;background:var(--navy)"></th>'+
+      '</tr>'+
+      '<tr>'+
+        '<th class="L">State</th>'+
+        '<th class="fc tr" style="font-size:0.62rem">Individual<br>Filers</th>'+
+        '<th class="fc tn" style="font-size:0.62rem">Joint<br>Filers<br><span style="font-weight:400;color:#b0b8c8;font-size:0.6rem">(max '+(jCap===3400?'$3,400':'$1,700')+')</span></th>'+
+        headYrs+
+        '<th class="tg">3-Yr Total</th>'+
+      '</tr>'+
+    '</thead>'+
+    '<tbody>'+rows+'</tbody>'+
+    '<tfoot><tr>'+
+      '<td class="L">All States</td>'+
+      '<td class="fc">'+totS.toLocaleString()+'</td>'+
+      '<td class="fc">'+totJ.toLocaleString()+'</td>'+
+      yrTot.map(t=>'<td>'+fmt(t)+'</td>').join('')+
+      '<td class="g" style="font-size:0.98rem">'+fmt(grand)+'</td>'+
+    '</tr></tfoot>',
+    grand
+  };
+}
+
+function renderAll(){
+  const main=buildTable(jointCap);
+  document.getElementById('combined-table').innerHTML=main.html;
+  document.getElementById('grand-total-display').textContent=fmt(main.grand);
+  renderStudentTab();
+}
+
+function setJointCap(cap){
+  jointCap=cap;
+  document.getElementById('pill-3400').className='pill'+(cap===3400?' on':'');
+  document.getElementById('pill-1700').className='pill'+(cap===1700?' on':'');
+  document.getElementById('joint-leg').textContent=
+    cap===3400?'Joint Filers (Married Filing Jointly — max $3,400)':'Joint Filers (Married Filing Jointly — max $1,700)';
+  document.getElementById('toggle-hint').textContent=
+    cap===3400?'Both spouses claim up to $1,700 each — $3,400 total per household.':'$1,700 cap applied per return regardless of filing status.';
+  renderAll();
+}
+
+function onTcsChange(v){
+  tcsBoostPP=parseFloat(v);
+  document.getElementById('tcs-val').textContent='+'+tcsBoostPP+'pp';
+  renderAll();
+}
+function onYearChange(type,i,v){
+  if(type==='single') singleOffsets[i]=parseFloat(v);
+  else jointOffsets[i]=parseFloat(v);
+  const offs=type==='single'?singleOffsets:jointOffsets;
+  document.getElementById('p-'+type+'-'+i).textContent=pct(effRates(type,offs)[i]);
+  renderAll();
+}
+function onScholChange(v){
+  scholSize=parseInt(v);
+  document.getElementById('schol-display').textContent=fmtDollar(scholSize);
+  renderStudentTab();
+}
+function resetRates(){
+  singleOffsets=[0,0,0]; jointOffsets=[0,0,0]; tcsBoostPP=2; jointCap=3400;
+  document.getElementById('tcs-slider').value=2;
+  document.getElementById('tcs-val').textContent='+2pp';
+  document.getElementById('pill-3400').className='pill on';
+  document.getElementById('pill-1700').className='pill';
+  document.getElementById('joint-leg').textContent='Joint Filers (Married Filing Jointly — max $3,400)';
+  document.getElementById('toggle-hint').textContent='Both spouses claim up to $1,700 each — $3,400 total per household.';
+  renderSliders(); renderAll();
+}
+function renderSliders(){
+  ['single','joint'].forEach(type=>{
+    const offs=type==='single'?singleOffsets:jointOffsets;
+    const rates=effRates(type,offs);
+    const col=type==='single'?'var(--red)':'var(--navy-mid)';
+    document.getElementById(type+'-sliders').innerHTML=YEARS.map((yr,i)=>
+      '<div class="yc">'+
+        '<div class="yl">'+yr+'</div>'+
+        '<div class="yp" style="color:'+col+'" id="p-'+type+'-'+i+'">'+pct(rates[i])+'</div>'+
+        '<input type="range" min="-9" max="50" step="0.5" value="'+offs[i]+'" style="accent-color:'+col+'" oninput="onYearChange(\''+type+'\','+i+',this.value)"/>'+
+        '<div class="ymm"><span>&#8722;</span><span>+</span></div>'+
+      '</div>'
+    ).join('');
+  });
+}
+
+function renderStudentTab(){
+  const OVERHEAD=0.10;
+  const sR=effRates('single',singleOffsets);
+  const jR=effRates('joint',jointOffsets);
+
+  let grandTotal=0;
+  let yrTotSchols=[0,0,0];
+
+  const rows=STATES.map((s,i)=>{
+    const r=computeRow(s,sR,jR,jointCap);
+    const yearCells=r.yp.map((funding,yi)=>{
+      const schols=Math.round(funding*(1-OVERHEAD)/scholSize);
+      yrTotSchols[yi]+=schols;
+      return '<td>'+schols.toLocaleString()+'</td>';
+    }).join('');
+    const cumSchols=Math.round(r.total*(1-OVERHEAD)/scholSize);
+    grandTotal+=cumSchols;
+    const cls=i%2===0?'ev':'od';
+    return '<tr class="'+cls+'"><td class="L">'+s.name+'</td>'+
+      yearCells+
+      '<td class="g">'+cumSchols.toLocaleString()+'</td></tr>';
+  }).join('');
+
+  document.getElementById('ps-total-display').textContent=grandTotal.toLocaleString();
+
+  document.getElementById('student-table').innerHTML=
+    '<thead><tr>'+
+      '<th class="L">State</th>'+
+      YEARS.map(y=>'<th>'+y+'</th>').join('')+
+      '<th class="tg">3-Yr Total</th>'+
+    '</tr></thead>'+
+    '<tbody>'+rows+'</tbody>'+
+    '<tfoot><tr>'+
+      '<td class="L">All States</td>'+
+      yrTotSchols.map(n=>'<td>'+n.toLocaleString()+'</td>').join('')+
+      '<td class="g">'+grandTotal.toLocaleString()+'</td>'+
+    '</tr></tfoot>';
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function downloadHTML(){
+  const blob=new Blob([document.documentElement.outerHTML],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='EFTC_Cost_of_Opting_Out_v10.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+renderSliders();
+renderAll();
+</script>
+
+
+</body></html>
